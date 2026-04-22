@@ -21,8 +21,8 @@ def parse_args():
 
     parser.add_argument(
         "-o", "--output",
-        required=True,
-        help="Output file to save results"
+        required=False,
+        help="(Optional) Custom output filename in results folder"
     )
 
     parser.add_argument(
