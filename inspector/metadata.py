@@ -2,46 +2,8 @@ from PIL import Image
 from PIL.ExifTags import TAGS, GPSTAGS
 
 
-# def _get_exif_data(image_path):
-#     try:
-#         image = Image.open(image_path)
-#         exif = image._getexif()
-
-#         if not exif:
-#             return {}
-
-#         exif_data = {}
-#         for tag_id, value in exif.items():
-#             tag_name = TAGS.get(tag_id, tag_id)
-
-#             if tag_name == "GPSInfo":
-#                 gps_data = {}
-#                 for gps_tag_id, gps_value in value.items():
-#                     gps_tag_name = GPSTAGS.get(gps_tag_id, gps_tag_id)
-#                     gps_data[gps_tag_name] = gps_value
-#                 exif_data[tag_name] = gps_data
-#             else:
-#                 exif_data[tag_name] = value
-
-#         return exif_data
-
-#     except Exception as e:
-#         return {"Error": str(e)}
-
-
-# def _convert_to_degrees(value):
-#     try:
-#         d = value[0][0] / value[0][1]
-#         m = value[1][0] / value[1][1]
-#         s = value[2][0] / value[2][1]
-#         return d + (m / 60.0) + (s / 3600.0)
-#     except Exception:
-#         return None
-
-
 def extract_metadata(image_path):
-
-# open the image
+    # open the image
     image = Image.open(image_path)
     lines = []
 
@@ -50,13 +12,28 @@ def extract_metadata(image_path):
 
     # looping through all the tags present in exifdata
     for tagid in exifdata:
-        
+
         # getting the tag name instead of tag id
         tagname = TAGS.get(tagid, tagid)
 
         # passing the tagid to get its respective value
         value = exifdata.get(tagid)
-    
+
         lines.append(f"{tagname:25}: {value}")
+
+    # extracting GPS info if available
+    gps_info = exifdata.get_ifd(0x8825)
+    if gps_info:
+        lines.append("\n--- GPS Coordinates ---")
+        lat = gps_info.get(2)
+        lat_ref = gps_info.get(1)
+        lon = gps_info.get(4)
+        lon_ref = gps_info.get(3)
+
+        if lat and lat_ref and lon and lon_ref:
+            lat_str = f"{float(lat[0])}°{float(lat[1])}'{float(lat[2]):.2f}\"{lat_ref}"
+            lon_str = f"{float(lon[0])}°{float(lon[1])}'{float(lon[2]):.2f}\"{lon_ref}"
+            lines.append(f"{'Latitude':25}: {lat_str}")
+            lines.append(f"{'Longitude':25}: {lon_str}")
 
     return "\n".join(lines)
