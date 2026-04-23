@@ -20,6 +20,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        "-c", "--combined",
+        action="store_true",
+        help="Run both metadata extraction and PGP detection"
+    )
+
+    parser.add_argument(
         "-o", "--output",
         required=False,
         help="(Optional) Custom output filename in results folder"
